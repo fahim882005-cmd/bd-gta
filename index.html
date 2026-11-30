@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BANGLADESHI GTA — Dhaka Open World</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Main Game Viewport -->
+  <canvas id="gameCanvas" aria-label="Bangladeshi GTA Game Canvas"></canvas>
+
+  <!-- Minimalist Real-Progress Loading Screen -->
+  <section id="loadingScreen" class="overlay screen-loading" aria-live="polite">
+    <div class="loading-wrapper">
+      <h1 class="loading-title">BANGLADESHI GTA</h1>
+      <div class="loading-center">
+        <div id="loadingPercent" class="loading-percent">0%</div>
+        <div class="loading-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="loadingBarFill" class="loading-bar-fill"></div>
+        </div>
+        <p id="loadingStatus" class="loading-status">Loading city environment...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Menu -->
+  <section id="mainMenu" class="overlay screen-menu hidden" aria-label="Main Menu">
+    <div class="menu-card">
+      <div class="menu-header">
+        <span class="menu-badge">DHAKA OPEN WORLD</span>
+        <h1 class="menu-title">BANGLADESHI GTA</h1>
+        <p class="menu-subtitle">Explore 12 iconic Dhaka districts — from Old Dhaka &amp; Sadarghat to Hatirjheel &amp; Motijheel.</p>
+      </div>
+      <div class="menu-actions">
+        <button id="btnPlay" class="btn btn-primary" type="button">Play Game</button>
+        <button id="btnMenuControls" class="btn btn-secondary" type="button">Controls</button>
+        <button id="btnMenuAudio" class="btn btn-secondary" type="button">Audio: ON</button>
+      </div>
+      <div class="menu-footer">
+        <span>HTML5 Canvas &bull; Pure JS &bull; Web Audio API</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Left: District & Minimap -->
+    <div class="hud-top-left">
+      <div class="minimap-frame">
+        <canvas id="minimapCanvas" width="176" height="176"></canvas>
+        <span class="minimap-label">N</span>
+      </div>
+      <div class="district-box">
+        <div id="hudDistrictName" class="district-name">Shahbagh</div>
+        <div id="hudDistrictSub" class="district-sub">Cultural Crossroads</div>
+      </div>
+    </div>
+
+    <!-- Top Right: Quick Utility Controls -->
+    <div class="hud-top-right">
+      <button id="btnHudAudio" class="hud-btn" type="button" title="Toggle Audio">Audio: ON</button>
+      <button id="btnHudMap" class="hud-btn" type="button" title="Toggle Full Map (M)">Map [M]</button>
+      <button id="btnHudPause" class="hud-btn" type="button" title="Pause Game (P / Esc)">Pause [P]</button>
+    </div>
+
+    <!-- Bottom Center: Contextual Prompt & Notifications -->
+    <div class="hud-bottom-center">
+      <div id="hudToast" class="hud-toast hidden"></div>
+      <div id="hudPrompt" class="hud-prompt hidden">Press E or F to enter vehicle</div>
+    </div>
+
+    <!-- Bottom Right: Vehicle & Speedometer -->
+    <div class="hud-bottom-right">
+      <div class="vehicle-panel">
+        <div id="hudVehicleName" class="vehicle-name">On Foot</div>
+        <div class="speed-row">
+          <span id="hudSpeedValue" class="speed-value">0</span>
+          <span class="speed-unit">KM/H</span>
+        </div>
+        <div id="hudQuickHint" class="quick-hint">WASD Move &bull; E/F Enter Vehicle</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Menu -->
+  <section id="pauseMenu" class="overlay screen-modal hidden" aria-label="Pause Menu">
+    <div class="modal-card modal-compact">
+      <h2 class="modal-title">GAME PAUSED</h2>
+      <div class="menu-actions">
+        <button id="btnResume" class="btn btn-primary" type="button">Resume</button>
+        <button id="btnPauseControls" class="btn btn-secondary" type="button">Controls</button>
+        <button id="btnPauseAudio" class="btn btn-secondary" type="button">Audio: ON</button>
+        <button id="btnMainMenu" class="btn btn-danger" type="button">Main Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Controls Modal -->
+  <section id="controlsModal" class="overlay screen-modal hidden" aria-label="Game Controls">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">CONTROLS</h2>
+        <button id="btnCloseControls" class="icon-close" type="button" aria-label="Close Controls">&times;</button>
+      </div>
+      <div class="controls-grid">
+        <div class="control-row">
+          <span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd></span>
+          <span class="control-desc">Walk on foot / Accelerate, steer &amp; reverse</span>
+        </div>
+        <div class="control-row">
+          <span class="key-group"><kbd>E</kbd> or <kbd>F</kbd></span>
+          <span class="control-desc">Enter nearest vehicle / Exit current vehicle</span>
+        </div>
+        <div class="control-row">
+          <span class="key-group"><kbd>Space</kbd></span>
+          <span class="control-desc">Brake / Handbrake drift (while driving)</span>
+        </div>
+        <div class="control-row">
+          <span class="key-group"><kbd>H</kbd></span>
+          <span class="control-desc">Honk vehicle horn / Ring rickshaw &amp; cycle bell</span>
+        </div>
+        <div class="control-row">
+          <span class="key-group"><kbd>M</kbd></span>
+          <span class="control-desc">Toggle full Dhaka City Map</span>
+        </div>
+        <div class="control-row">
+          <span class="key-group"><kbd>P</kbd> or <kbd>Esc</kbd></span>
+          <span class="control-desc">Pause game / Close open panel</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCloseControlsBottom" class="btn btn-primary" type="button">Got It</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Dhaka Map Overlay -->
+  <section id="fullMapOverlay" class="overlay screen-modal hidden" aria-label="Full Dhaka Map">
+    <div class="modal-card modal-map">
+      <div class="modal-header">
+        <h2 class="modal-title">DHAKA CITY MAP (12 DISTRICTS)</h2>
+        <button id="btnCloseFullMap" class="icon-close" type="button" aria-label="Close Map">&times;</button>
+      </div>
+      <div class="full-map-wrap">
+        <canvas id="fullMapCanvas" width="560" height="560"></canvas>
+      </div>
+      <div class="map-legend">
+        <span><i class="dot dot-player"></i> You</span>
+        <span><i class="dot dot-road"></i> Major Roads</span>
+        <span><i class="dot dot-water"></i> River / Lakes</span>
+        <span><i class="dot dot-park"></i> Parks / Grounds</span>
+        <span><i class="dot dot-landmark"></i> Historic Landmarks</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Deterministic Script Loading (No ES-module CORS issues on GitHub Pages or local file) -->
+  <script src="js/config.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/map.js" defer></script>
+  <script src="js/vehicles.js" defer></script>
+  <script src="js/entities.js" defer></script>
+  <script src="js/renderer.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,616 @@
+/* =========================================================
+   BANGLADESHI GTA — Minimalist Urban Stylesheet
+   Zero external fonts, images, or heavy animations
+   ========================================================= */
+
+:root {
+  --bg-dark: #0c0f12;
+  --surface: #14191f;
+  --surface-alt: #1c242d;
+  --border: #2a3441;
+  --text-main: #f2f5f8;
+  --text-muted: #9aa7b5;
+  --accent-green: #007a5a;
+  --accent-green-hover: #00946d;
+  --accent-red: #dc2f45;
+  --accent-red-hover: #f03d54;
+  --accent-gold: #f5b700;
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Main Game Canvas */
+#gameCanvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background-color: #1a1f24;
+}
+
+/* Shared Overlay Layer */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* =========================================================
+   1. Minimalist Loading Screen (Solid Dark Background)
+   ========================================================= */
+.screen-loading {
+  background-color: var(--bg-dark);
+  z-index: 100;
+}
+
+.loading-wrapper {
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  max-height: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0 40px;
+  text-align: center;
+}
+
+.loading-title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--text-main);
+  text-transform: uppercase;
+}
+
+.loading-center {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin: auto 0;
+}
+
+.loading-percent {
+  font-family: var(--font-mono);
+  font-size: clamp(3.5rem, 8vw, 5.2rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+  transition: transform 0.15s ease-out;
+}
+
+.loading-bar-track {
+  width: 100%;
+  height: 10px;
+  background-color: #1e262e;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #2b3540;
+}
+
+.loading-bar-fill {
+  position: relative;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-green), #12b886);
+  border-radius: 999px;
+  transition: width 0.18s ease-out;
+  overflow: hidden;
+}
+
+.loading-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: progressShimmer 1.4s linear infinite;
+}
+
+@keyframes progressShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.loading-status {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+  min-height: 1.4em;
+}
+
+/* =========================================================
+   2. Main Menu & Modals
+   ========================================================= */
+.screen-menu {
+  background: rgba(10, 14, 18, 0.84);
+  backdrop-filter: blur(5px);
+}
+
+.screen-modal {
+  background: rgba(8, 11, 15, 0.78);
+  backdrop-filter: blur(4px);
+  z-index: 60;
+}
+
+.menu-card,
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.modal-compact {
+  max-width: 360px;
+}
+
+.modal-map {
+  max-width: 620px;
+  padding: 22px;
+}
+
+.menu-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.menu-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-gold);
+  background: rgba(245, 183, 0, 0.12);
+  border: 1px solid rgba(245, 183, 0, 0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.menu-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.menu-subtitle {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menu-footer {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 13px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.08s ease, border-color 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.985);
+}
+
+.btn-primary {
+  background-color: var(--accent-green);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-green-hover);
+}
+
+.btn-secondary {
+  background-color: var(--surface-alt);
+  color: var(--text-main);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover {
+  background-color: #25303c;
+  border-color: #3d4d60;
+}
+
+.btn-danger {
+  background-color: rgba(220, 47, 69, 0.16);
+  color: #ff7a89;
+  border-color: rgba(220, 47, 69, 0.4);
+}
+
+.btn-danger:hover {
+  background-color: var(--accent-red);
+  color: #ffffff;
+}
+
+/* Modal Header & Controls Table */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.modal-compact .modal-title {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.icon-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.icon-close:hover {
+  color: var(--text-main);
+  background: var(--surface-alt);
+}
+
+.controls-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 20px;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border-radius: 7px;
+  font-size: 0.86rem;
+}
+
+.key-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 3px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-main);
+  background: #0d1217;
+  border: 1px solid #394656;
+  border-radius: 5px;
+}
+
+.control-desc {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* Full Map Overlay */
+.full-map-wrap {
+  display: flex;
+  justify-content: center;
+  background: #0d1217;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+#fullMapCanvas {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot-player { background: #ff3b52; }
+.dot-road { background: #55616e; }
+.dot-water { background: #2678b2; }
+.dot-park { background: #2f8548; }
+.dot-landmark { background: #f5b700; }
+
+/* =========================================================
+   3. In-Game HUD
+   ========================================================= */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.hud-top-left {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.minimap-frame {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: #10161c;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+#minimapCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.minimap-label {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--accent-gold);
+  background: rgba(12, 15, 18, 0.78);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.district-box {
+  background: rgba(14, 19, 25, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 4px solid var(--accent-green);
+  border-radius: 8px;
+  padding: 9px 14px;
+  min-width: 175px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.district-name {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--text-main);
+}
+
+.district-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.hud-top-right {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  padding: 8px 12px;
+  background: rgba(14, 19, 25, 0.84);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(30, 40, 50, 0.95);
+  border-color: var(--accent-gold);
+}
+
+.hud-bottom-center {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-prompt {
+  background: rgba(12, 16, 20, 0.9);
+  border: 1px solid var(--accent-gold);
+  color: #fff6d6;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.hud-toast {
+  background: rgba(0, 122, 90, 0.92);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.hud-bottom-right {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+}
+
+.vehicle-panel {
+  background: rgba(14, 19, 25, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-right: 4px solid var(--accent-gold);
+  border-radius: 8px;
+  padding: 10px 16px;
+  text-align: right;
+  min-width: 195px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.vehicle-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.speed-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  margin: 2px 0 4px;
+}
+
+.speed-value {
+  font-family: var(--font-mono);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.speed-unit {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.quick-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Responsive adjustments for smaller laptop screens */
+@media (max-width: 768px) {
+  .minimap-frame {
+    width: 132px;
+    height: 132px;
+  }
+  .district-box {
+    min-width: 140px;
+    padding: 7px 10px;
+  }
+  .vehicle-panel {
+    min-width: 155px;
+    padding: 8px 12px;
+  }
+}
