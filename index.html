@@ -2,166 +2,409 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BANGLADESHI GTA — Dhaka Open World</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BANGLADESH OPEN WORLD — Dhaka 3D</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
-  <!-- Main Game Viewport -->
-  <canvas id="gameCanvas" aria-label="Bangladeshi GTA Game Canvas"></canvas>
+  <!-- WebGL Canvas Container -->
+  <div id="game-canvas-container"></div>
 
-  <!-- Minimalist Real-Progress Loading Screen -->
-  <section id="loadingScreen" class="overlay screen-loading" aria-live="polite">
-    <div class="loading-wrapper">
-      <h1 class="loading-title">BANGLADESHI GTA</h1>
-      <div class="loading-center">
-        <div id="loadingPercent" class="loading-percent">0%</div>
-        <div class="loading-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div id="loadingBarFill" class="loading-bar-fill"></div>
-        </div>
-        <p id="loadingStatus" class="loading-status">Loading city environment...</p>
-      </div>
+  <!-- Desktop Browser Advisory -->
+  <div id="desktop-warning" class="overlay hidden">
+    <div class="modal-card compact-card">
+      <div class="bd-accent-bar"></div>
+      <h2>Desktop Browser Recommended</h2>
+      <p class="modal-subtitle">
+        <strong>BANGLADESH OPEN WORLD</strong> is built for Windows laptops and desktop PCs
+        using keyboard and mouse controls in Google Chrome or Microsoft Edge.
+      </p>
+      <button id="btn-continue-anyway" class="btn btn-secondary">Continue Anyway</button>
     </div>
-  </section>
+  </div>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="overlay hidden">
+    <div class="loading-box">
+      <div class="bd-emblem">
+        <span class="bd-circle"></span>
+      </div>
+      <h1 class="game-title-small">BANGLADESH OPEN WORLD</h1>
+      <p class="subtitle-bn">ঢাকা মহানগরী লোড হচ্ছে — ১৮টি এলাকা ও বুড়িগঙ্গা</p>
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill"></div>
+      </div>
+      <p id="loading-status">Initializing WebGL engine...</p>
+    </div>
+  </div>
 
   <!-- Main Menu -->
-  <section id="mainMenu" class="overlay screen-menu hidden" aria-label="Main Menu">
-    <div class="menu-card">
+  <div id="main-menu" class="overlay">
+    <div class="menu-content">
       <div class="menu-header">
-        <span class="menu-badge">DHAKA OPEN WORLD</span>
-        <h1 class="menu-title">BANGLADESHI GTA</h1>
-        <p class="menu-subtitle">Explore 12 iconic Dhaka districts — from Old Dhaka &amp; Sadarghat to Hatirjheel &amp; Motijheel.</p>
+        <div class="bd-flag-badge" aria-hidden="true">
+          <span class="bd-flag-dot"></span>
+        </div>
+        <p class="menu-kicker">5.76 KM² OPEN-WORLD DHAKA • STORY &amp; FREE ROAM</p>
+        <h1 class="game-title">BANGLADESH<br /><span>OPEN WORLD</span></h1>
+        <p class="menu-subtitle-bn">ঐতিহ্যবাহী পুরান ঢাকা থেকে আধুনিক গুলশান ও উত্তরা</p>
       </div>
-      <div class="menu-actions">
-        <button id="btnPlay" class="btn btn-primary" type="button">Play Game</button>
-        <button id="btnMenuControls" class="btn btn-secondary" type="button">Controls</button>
-        <button id="btnMenuAudio" class="btn btn-secondary" type="button">Audio: ON</button>
-      </div>
+
+      <nav class="menu-nav">
+        <button id="btn-continue-game" class="btn btn-gold btn-large hidden">Continue Game</button>
+        <button id="btn-start-game" class="btn btn-primary btn-large">Start New Game</button>
+        <button id="btn-menu-settings" class="btn btn-secondary">Settings</button>
+        <button id="btn-menu-controls" class="btn btn-secondary">Controls</button>
+        <button id="btn-menu-credits" class="btn btn-secondary">Credits</button>
+      </nav>
+
       <div class="menu-footer">
-        <span>HTML5 Canvas &bull; Pure JS &bull; Web Audio API</span>
+        <span>Desktop Chrome &amp; Edge • Three.js 0.170.0 • Medium Graphics Default • Local Save</span>
       </div>
     </div>
-  </section>
+  </div>
 
   <!-- In-Game HUD -->
-  <div id="hud" class="hud hidden">
-    <!-- Top Left: District & Minimap -->
-    <div class="hud-top-left">
-      <div class="minimap-frame">
-        <canvas id="minimapCanvas" width="176" height="176"></canvas>
-        <span class="minimap-label">N</span>
+  <div id="hud" class="hidden">
+    <!-- Top Left: District, Landmark, Time & Streaming Telemetry -->
+    <div class="hud-panel hud-top-left">
+      <div class="location-row">
+        <span class="location-dot"></span>
+        <div>
+          <div id="hud-location-district" class="district-name">University District</div>
+          <div id="hud-location-landmark" class="landmark-sub">Near Shaheed Minar (শহীদ মিনার)</div>
+        </div>
       </div>
-      <div class="district-box">
-        <div id="hudDistrictName" class="district-name">Shahbagh</div>
-        <div id="hudDistrictSub" class="district-sub">Cultural Crossroads</div>
+      <div class="meta-row">
+        <span id="hud-time-display">09:30 AM • Morning</span>
+        <span id="hud-fps">60 FPS</span>
       </div>
+      <div id="hud-streaming-info" class="streaming-meta">Active Sectors: 0 • 5.76 km² World</div>
     </div>
 
-    <!-- Top Right: Quick Utility Controls -->
+    <!-- Top Right: Health, Cash & Mission Objective -->
     <div class="hud-top-right">
-      <button id="btnHudAudio" class="hud-btn" type="button" title="Toggle Audio">Audio: ON</button>
-      <button id="btnHudMap" class="hud-btn" type="button" title="Toggle Full Map (M)">Map [M]</button>
-      <button id="btnHudPause" class="hud-btn" type="button" title="Pause Game (P / Esc)">Pause [P]</button>
+      <div class="hud-panel stats-panel">
+        <div class="stat-row">
+          <span class="stat-label">HEALTH</span>
+          <div class="health-bar-track">
+            <div id="hud-health-fill"></div>
+          </div>
+          <span id="hud-health-text">100</span>
+        </div>
+        <div class="cash-row">
+          <span class="stat-label">CASH</span>
+          <span id="hud-cash-value">৳ 500</span>
+        </div>
+      </div>
+
+      <div id="hud-mission-panel" class="hud-panel mission-panel">
+        <div class="mission-header">
+          <span id="hud-mission-tag" class="mission-tag">STORY MISSION</span>
+          <span id="hud-mission-timer" class="mission-timer hidden">02:00</span>
+        </div>
+        <div id="hud-mission-title" class="mission-title">No Active Mission</div>
+        <div id="hud-mission-desc" class="mission-desc">Press [J] to open Mission Board or enter a glowing marker.</div>
+        <div id="hud-mission-progress" class="mission-progress">Progress: Ready</div>
+        <div id="hud-mission-meter-wrap" class="mission-meter-wrap hidden">
+          <span id="hud-mission-meter-label">Target Distance</span>
+          <div class="health-bar-track">
+            <div id="hud-mission-meter-fill"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Bottom Center: Contextual Prompt & Notifications -->
-    <div class="hud-bottom-center">
-      <div id="hudToast" class="hud-toast hidden"></div>
-      <div id="hudPrompt" class="hud-prompt hidden">Press E or F to enter vehicle</div>
+    <!-- Center Crosshair & Pointer Lock Hint -->
+    <div id="hud-reticle" aria-hidden="true"></div>
+    <div id="hud-pointer-hint" class="hidden">Click screen to look around • Press ESC to pause</div>
+
+    <!-- Center Notifications -->
+    <div id="hud-notifications"></div>
+
+    <!-- Story Dialogue Subtitle Box -->
+    <div id="hud-dialogue-box" class="dialogue-box hidden">
+      <div id="hud-dialogue-speaker" class="dialogue-speaker">Rafiq Bhai</div>
+      <div id="hud-dialogue-text" class="dialogue-text">Welcome to Dhaka! Grab a rickshaw and meet me near New Market.</div>
     </div>
 
-    <!-- Bottom Right: Vehicle & Speedometer -->
+    <!-- Interaction Prompt -->
+    <div id="hud-interact-prompt" class="hidden">Press [E] to Interact</div>
+
+    <!-- Bottom Left: Mini-Map -->
+    <div class="hud-panel minimap-panel">
+      <div class="minimap-header">
+        <span>DHAKA RADAR</span>
+        <span class="map-key-hint">[M] Full Map</span>
+        <span class="compass-n">N</span>
+      </div>
+      <canvas id="minimap-canvas" width="192" height="192"></canvas>
+      <div class="minimap-legend">
+        <span><i class="dot-player"></i>You</span>
+        <span><i class="dot-mission"></i>Goal</span>
+        <span><i class="dot-start"></i>Mission</span>
+        <span><i class="dot-landmark"></i>Site</span>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Vehicle Speedometer & Quick Keys -->
     <div class="hud-bottom-right">
-      <div class="vehicle-panel">
-        <div id="hudVehicleName" class="vehicle-name">On Foot</div>
-        <div class="speed-row">
-          <span id="hudSpeedValue" class="speed-value">0</span>
+      <div id="hud-speedometer" class="hud-panel speed-panel hidden">
+        <div class="speed-top">
+          <span id="hud-vehicle-name">Traditional Cycle Rickshaw</span>
+          <span id="hud-vehicle-category">Traditional</span>
+        </div>
+        <div class="speed-readout">
+          <span id="hud-speed-value">0</span>
           <span class="speed-unit">KM/H</span>
         </div>
-        <div id="hudQuickHint" class="quick-hint">WASD Move &bull; E/F Enter Vehicle</div>
+        <div class="veh-hp-row">
+          <span>CONDITION</span>
+          <div class="health-bar-track">
+            <div id="hud-vehicle-hp-fill"></div>
+          </div>
+        </div>
+        <div class="speed-hint">[E] Exit • [Space] Handbrake • [H] Horn/Bell</div>
+      </div>
+
+      <div id="hud-quick-hints" class="hud-panel quick-hints">
+        <span><b>WASD</b> Move</span>
+        <span><b>Shift</b> Sprint</span>
+        <span><b>Space</b> Jump</span>
+        <span><b>E</b> Interact / Vehicle</span>
+        <span><b>M</b> City Map</span>
+        <span><b>J</b> Missions</span>
+        <span><b>P</b> Photo</span>
+        <span><b>C</b> Camera</span>
+        <span><b>T</b> Time</span>
+        <span><b>ESC</b> Pause</span>
       </div>
     </div>
   </div>
 
   <!-- Pause Menu -->
-  <section id="pauseMenu" class="overlay screen-modal hidden" aria-label="Pause Menu">
-    <div class="modal-card modal-compact">
-      <h2 class="modal-title">GAME PAUSED</h2>
-      <div class="menu-actions">
-        <button id="btnResume" class="btn btn-primary" type="button">Resume</button>
-        <button id="btnPauseControls" class="btn btn-secondary" type="button">Controls</button>
-        <button id="btnPauseAudio" class="btn btn-secondary" type="button">Audio: ON</button>
-        <button id="btnMainMenu" class="btn btn-danger" type="button">Main Menu</button>
+  <div id="pause-menu" class="overlay hidden">
+    <div class="modal-card">
+      <div class="bd-accent-bar"></div>
+      <h2>Game Paused</h2>
+      <p class="modal-subtitle">Progress auto-saves after missions and purchases.</p>
+      <div class="modal-actions-vertical">
+        <button id="btn-resume" class="btn btn-primary">Resume Game</button>
+        <button id="btn-restart-mission" class="btn btn-gold hidden">Restart Active Mission</button>
+        <button id="btn-pause-map" class="btn btn-secondary">Dhaka City Map [M]</button>
+        <button id="btn-pause-missions" class="btn btn-secondary">Mission Board [J]</button>
+        <button id="btn-pause-settings" class="btn btn-secondary">Settings</button>
+        <button id="btn-pause-controls" class="btn btn-secondary">Controls</button>
+        <button id="btn-save-now" class="btn btn-secondary">Save Progress Now</button>
+        <button id="btn-return-menu" class="btn btn-danger">Return to Main Menu</button>
       </div>
     </div>
-  </section>
+  </div>
+
+  <!-- Settings Modal (Default: Medium Graphics) -->
+  <div id="settings-modal" class="overlay hidden">
+    <div class="modal-card wide-card">
+      <div class="bd-accent-bar"></div>
+      <h2>Settings</h2>
+      <p class="modal-subtitle">Default preset is tuned to <strong>Medium</strong> for balanced visual clarity and smooth streaming across 5.76 km² on integrated graphics.</p>
+
+      <div class="settings-grid">
+        <label class="setting-row">
+          <span>Graphics Quality</span>
+          <select id="set-graphics">
+            <option value="low">Low (Max FPS)</option>
+            <option value="medium" selected>Medium (Default Recommended)</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <span>Shadow Quality</span>
+          <select id="set-shadows">
+            <option value="off">Off</option>
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium (Default)</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <span>NPC Population Density</span>
+          <select id="set-npc">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium (Default)</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <span>Traffic Density</span>
+          <select id="set-traffic">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium (Default)</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+
+        <label class="setting-row">
+          <span>Camera Sensitivity (<b id="set-sensitivity-val">1.0</b>)</span>
+          <input id="set-sensitivity" type="range" min="0.3" max="2.5" step="0.1" value="1.0" />
+        </label>
+
+        <label class="setting-row">
+          <span>Audio Volume (<b id="set-volume-val">60%</b>)</span>
+          <input id="set-volume" type="range" min="0" max="100" step="5" value="60" />
+        </label>
+      </div>
+
+      <div class="modal-footer-row">
+        <button id="btn-close-settings" class="btn btn-primary">Save &amp; Close</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Controls Modal -->
-  <section id="controlsModal" class="overlay screen-modal hidden" aria-label="Game Controls">
+  <div id="controls-modal" class="overlay hidden">
+    <div class="modal-card wide-card">
+      <div class="bd-accent-bar"></div>
+      <h2>Controls</h2>
+      <div class="controls-columns">
+        <div>
+          <h3>On Foot &amp; Navigation</h3>
+          <ul class="key-list">
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>Move Character</span></li>
+            <li><kbd>Shift</kbd> <span>Sprint</span></li>
+            <li><kbd>Space</kbd> <span>Jump</span></li>
+            <li><kbd>Mouse</kbd> <span>Look / Camera Orbit (Click Screen)</span></li>
+            <li><kbd>E</kbd> <span>Enter Vehicle / Start Marker / Shop</span></li>
+            <li><kbd>M</kbd> <span>Toggle Full Dhaka City Map</span></li>
+            <li><kbd>J</kbd> <span>Open Story &amp; Side Mission Board</span></li>
+            <li><kbd>P</kbd> <span>Take Street Photograph (Side Activity)</span></li>
+            <li><kbd>C</kbd> <span>Cycle Camera Distance</span></li>
+            <li><kbd>T</kbd> <span>Advance Time of Day (+2 hrs)</span></li>
+            <li><kbd>Esc</kbd> <span>Pause / Close Modal</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Driving Vehicles</h3>
+          <ul class="key-list">
+            <li><kbd>W</kbd> <span>Accelerate</span></li>
+            <li><kbd>S</kbd> <span>Brake / Reverse</span></li>
+            <li><kbd>A</kbd> / <kbd>D</kbd> <span>Steer Left / Right</span></li>
+            <li><kbd>Space</kbd> <span>Handbrake / Tight Turn</span></li>
+            <li><kbd>E</kbd> <span>Exit Vehicle</span></li>
+            <li><kbd>H</kbd> <span>Horn / Rickshaw Bell / Siren</span></li>
+            <li><kbd>Mouse</kbd> <span>Orbit Vehicle Camera</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer-row">
+        <button id="btn-close-controls" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Credits Modal -->
+  <div id="credits-modal" class="overlay hidden">
     <div class="modal-card">
-      <div class="modal-header">
-        <h2 class="modal-title">CONTROLS</h2>
-        <button id="btnCloseControls" class="icon-close" type="button" aria-label="Close Controls">&times;</button>
-      </div>
-      <div class="controls-grid">
-        <div class="control-row">
-          <span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd></span>
-          <span class="control-desc">Walk on foot / Accelerate, steer &amp; reverse</span>
-        </div>
-        <div class="control-row">
-          <span class="key-group"><kbd>E</kbd> or <kbd>F</kbd></span>
-          <span class="control-desc">Enter nearest vehicle / Exit current vehicle</span>
-        </div>
-        <div class="control-row">
-          <span class="key-group"><kbd>Space</kbd></span>
-          <span class="control-desc">Brake / Handbrake drift (while driving)</span>
-        </div>
-        <div class="control-row">
-          <span class="key-group"><kbd>H</kbd></span>
-          <span class="control-desc">Honk vehicle horn / Ring rickshaw &amp; cycle bell</span>
-        </div>
-        <div class="control-row">
-          <span class="key-group"><kbd>M</kbd></span>
-          <span class="control-desc">Toggle full Dhaka City Map</span>
-        </div>
-        <div class="control-row">
-          <span class="key-group"><kbd>P</kbd> or <kbd>Esc</kbd></span>
-          <span class="control-desc">Pause game / Close open panel</span>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="btnCloseControlsBottom" class="btn btn-primary" type="button">Got It</button>
+      <div class="bd-accent-bar"></div>
+      <h2>Credits</h2>
+      <p class="credits-text">
+        <strong>BANGLADESH OPEN WORLD</strong> is a 100% original, browser-playable 3D open-world game
+        set across an expansive Dhaka cityscape with original Bangladeshi characters, storylines,
+        landmarks, and vehicles.
+      </p>
+      <ul class="credits-list">
+        <li><b>3D Rendering:</b> Three.js 0.170.0 (WebGL)</li>
+        <li><b>Core Stack:</b> HTML5, CSS3, Vanilla JavaScript (ES Modules)</li>
+        <li><b>Map Scale:</b> 2400m × 2400m (5.76 km²) with Sector Streaming &amp; LOD</li>
+        <li><b>Campaign:</b> 18 Main Story Missions + 20 Side Missions</li>
+        <li><b>Audio &amp; Textures:</b> Procedural Web Audio API &amp; HTML5 Canvas</li>
+        <li><b>Persistence:</b> Browser localStorage Save System</li>
+      </ul>
+      <div class="modal-footer-row">
+        <button id="btn-close-credits" class="btn btn-primary">Close</button>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- Full Dhaka Map Overlay -->
-  <section id="fullMapOverlay" class="overlay screen-modal hidden" aria-label="Full Dhaka Map">
-    <div class="modal-card modal-map">
-      <div class="modal-header">
-        <h2 class="modal-title">DHAKA CITY MAP (12 DISTRICTS)</h2>
-        <button id="btnCloseFullMap" class="icon-close" type="button" aria-label="Close Map">&times;</button>
+  <!-- Mission Board Modal -->
+  <div id="missions-modal" class="overlay hidden">
+    <div class="modal-card xwide-card">
+      <div class="bd-accent-bar"></div>
+      <h2>Dhaka Mission Board</h2>
+      <p class="modal-subtitle">
+        Complete Story Chapters sequentially to unlock new chapters and rewards, or launch any Side Mission across Dhaka.
+      </p>
+      <div class="mission-tabs">
+        <button id="tab-story-missions" class="tab-btn active">Main Story (18 Missions)</button>
+        <button id="tab-side-missions" class="tab-btn">Side Missions (20 Activities)</button>
       </div>
-      <div class="full-map-wrap">
-        <canvas id="fullMapCanvas" width="560" height="560"></canvas>
-      </div>
-      <div class="map-legend">
-        <span><i class="dot dot-player"></i> You</span>
-        <span><i class="dot dot-road"></i> Major Roads</span>
-        <span><i class="dot dot-water"></i> River / Lakes</span>
-        <span><i class="dot dot-park"></i> Parks / Grounds</span>
-        <span><i class="dot dot-landmark"></i> Historic Landmarks</span>
+      <div id="missions-list" class="missions-list"></div>
+      <div class="modal-footer-row">
+        <button id="btn-close-missions" class="btn btn-primary">Close</button>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- Deterministic Script Loading (No ES-module CORS issues on GitHub Pages or local file) -->
-  <script src="js/config.js" defer></script>
-  <script src="js/audio.js" defer></script>
-  <script src="js/map.js" defer></script>
-  <script src="js/vehicles.js" defer></script>
-  <script src="js/entities.js" defer></script>
-  <script src="js/renderer.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <!-- Full Dhaka City Map Modal -->
+  <div id="fullmap-modal" class="overlay hidden">
+    <div class="modal-card map-modal-card">
+      <div class="bd-accent-bar"></div>
+      <div class="fullmap-top">
+        <div>
+          <h2>Dhaka City Map (5.76 km²)</h2>
+          <p class="modal-subtitle-inline">Click anywhere on the map to place a custom GPS waypoint. Press [M] or Close to return.</p>
+        </div>
+        <div class="fullmap-actions">
+          <button id="btn-clear-waypoint" class="btn btn-secondary">Clear Waypoint</button>
+          <button id="btn-close-fullmap" class="btn btn-primary">Close Map</button>
+        </div>
+      </div>
+
+      <div class="fullmap-body">
+        <canvas id="fullmap-canvas" width="660" height="660"></canvas>
+        <div class="fullmap-sidebar">
+          <div id="fullmap-info" class="fullmap-info-box">
+            Hover or click the map to inspect districts and set navigation targets.
+          </div>
+          <div class="fullmap-legend-box">
+            <h4>Map Legend</h4>
+            <ul>
+              <li><span class="lg-dot" style="background:#ffffff;"></span> Player Position</li>
+              <li><span class="lg-dot" style="background:#f5b942;"></span> Active Objective / Waypoint</li>
+              <li><span class="lg-dot" style="background:#ff4b5c;"></span> Next Main Story Start</li>
+              <li><span class="lg-dot" style="background:#38bdf8;"></span> Side Mission Start</li>
+              <li><span class="lg-dot" style="background:#34d399;"></span> Major Dhaka Landmark</li>
+              <li><span class="lg-dot" style="background:#fb923c;"></span> Street Shop / Repair / Tea Stall</li>
+              <li><span class="lg-dot" style="background:#c084fc;"></span> Custom GPS Pin</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Interaction Modal -->
+  <div id="shop-modal" class="overlay hidden">
+    <div class="modal-card">
+      <div class="bd-accent-bar"></div>
+      <h2 id="shop-title">Dhaka Street Shop</h2>
+      <p id="shop-subtitle" class="modal-subtitle">Local refreshments, repairs &amp; goods</p>
+      <div id="shop-items-list" class="shop-items-list"></div>
+      <div class="modal-footer-row">
+        <button id="btn-close-shop" class="btn btn-secondary">Leave Shop</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
 </body>
 </html>
